@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Verificador de Palíndromo</title>
+</head>
+<body>
+
+<h1>Verificador de Palíndromos</h1>
+
+<input type="text" id="palavra" placeholder="Digite uma palavra">
+<button onclick="verificar()">Verificar</button>
+
+<p id="resultado"></p>
+
+<script>
+function verificar() {
+    let texto = document.getElementById("palavra").value.toLowerCase();
+    let invertido = texto.split("").reverse().join("");
+
+    if (texto === invertido) {
+        document.getElementById("resultado").innerText =
+            `"${texto}" é palíndromo!`;
+    } else {
+        document.getElementById("resultado").innerText =
+            `"${texto}" NÃO é palíndromo.`;
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>O que é JavaScript?</title>
+</head>
+<body onload="mostrarAlerta()">
+
+    <h1 id="titulo">O que é JavaScript?</h1>
+
+    <p id="explicacao">
+        O JavaScript foi criado para tornar páginas da web mais interativas.  
+        Ele roda no navegador dentro de um ambiente seguro chamado <b>sandbox</b>, 
+        que impede acesso direto ao sistema do usuário.<br><br>
+
+        No navegador, o JS interage com objetos globais como:<br>
+        - <b>document</b>: permite manipular o HTML<br>
+        - <b>console</b>: registra mensagens no console<br>
+        - <b>alert</b>: exibe janelas de aviso<br><br>
+
+        Ele também pode rodar no servidor (como em Node.js), onde tem acesso a arquivos, banco de dados e recursos avançados.
+    </p>
+
+    <p id="hora"></p>
+
+<script>
+    console.log("Página carregada com sucesso!");
+
+    function mostrarAlerta() {
+        alert("Bem-vindo ao estudo de JavaScript!");
+    }
+
+
+    document.getElementById("hora").innerHTML =
+        "Hora atual: " + new Date().toLocaleTimeString();
+</script>
+
+</body>
+</html>

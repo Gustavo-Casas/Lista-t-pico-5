@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Alteração de Cores com Espaço</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 40px;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        #container {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .box {
+            width: 180px;
+            height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Alteração de Cores com Tecla de Espaço</h1>
+
+<div id="container">
+    <div class="box" id="b1">------</div>
+    <div class="box" id="b2">------</div>
+    <div class="box" id="b3">------</div>
+    <div class="box" id="b4">------</div>
+    <div class="box" id="b5">------</div>
+</div>
+
+<script>
+function gerarHex() {
+    const hex = Math.floor(Math.random() * 0xFFFFFF)
+        .toString(16)
+        .padStart(6, "0")
+        .toUpperCase();
+    return "#" + hex;
+}
+
+function atualizar() {
+    for (let i = 1; i <= 5; i++) {
+        const cor = gerarHex();
+        const box = document.getElementById("b" + i);
+
+
+        box.style.backgroundColor = cor;
+        box.textContent = cor.replace("#", "");
+
+
+        const r = parseInt(cor.substr(1,2), 16);
+        const g = parseInt(cor.substr(3,2), 16);
+        const b = parseInt(cor.substr(5,2), 16);
+        const lumin = (0.2126*r + 0.7152*g + 0.0722*b) / 255;
+
+        box.style.color = lumin > 0.6 ? "black" : "white";
+    }
+}
+
+document.addEventListener("keydown", (event) => {
+    if (event.code === "Space") {
+        event.preventDefault();
+        atualizar();
+    }
+});
+
+
+atualizar();
+</script>
+
+</body>
+</html>

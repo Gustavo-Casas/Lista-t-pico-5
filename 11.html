@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Questão 11</title>
+</head>
+<body>
+
+    <input type="text" id="nameInput" placeholder="Digite seu nome">
+    <button id="saveButton">Salvar</button>
+    <p id="greeting"></p>
+
+    <script>
+        const input = document.getElementById("nameInput");
+        const button = document.getElementById("saveButton");
+        const greeting = document.getElementById("greeting");
+
+        const savedName = localStorage.getItem("username");
+        if (savedName) {
+            greeting.textContent = "Olá, " + savedName + "!";
+        }
+
+        button.addEventListener("click", function () {
+            const name = input.value;
+            localStorage.setItem("username", name);
+            greeting.textContent = "Olá, " + name + "!";
+        });
+    </script>
+
+</body>
+</html>

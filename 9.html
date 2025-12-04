@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Calculadora - Correção final</title>
+<style>
+  :root{
+    --bg:#e2f4f6;
+    --panel:#ffffff;
+    --display:#111;
+    --num:#ffffff;
+    --op:#ffd39a;
+    --eq:#ff8a5b;
+    --ac:#9aa0a6;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);display:flex;align-items:center;justify-content:center}
+  .wrap{width:360px;padding:20px;border-radius:12px}
+  .panel{background:var(--panel);padding:16px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+  #display{background:var(--display);color:#fff;padding:12px 14px;border-radius:8px;font-size:34px;text-align:right;min-height:56px;margin-bottom:12px;overflow:hidden}
+  .pad{display:grid;grid-template-columns: repeat(4, 1fr);grid-template-rows: 56px 56px 56px 56px 56px;gap:10px}
+
+  .pad{
+    grid-template-areas:
+      "plus minus times div"
+      "seven eight nine eq"
+      "four five six eq"
+      "one two three eq"
+      "zero zero dot ac";
+  }
+
+  button{
+    border:0;border-radius:8px;font-size:20px;cursor:pointer;background:var(--num);
+    box-shadow:0 2px 0 rgba(0,0,0,.04)
+  }
+  button:active{transform:translateY(1px)}
+
+  .b-plus{grid-area:plus;background:var(--op)}
+  .b-minus{grid-area:minus;background:var(--op)}
+  .b-times{grid-area:times;background:var(--op)}
+  .b-div{grid-area:div;background:var(--op)}
+
+  .b-7{grid-area:seven} .b-8{grid-area:eight} .b-9{grid-area:nine}
+  .b-4{grid-area:four} .b-5{grid-area:five} .b-6{grid-area:six}
+  .b-1{grid-area:one} .b-2{grid-area:two} .b-3{grid-area:three}
+  .b-0{grid-area:zero;text-align:left;padding-left:18px}
+  .b-dot{grid-area:dot}
+  .b-ac{grid-area:ac;background:var(--ac);color:#fff}
+  .b-eq{grid-area:eq;background:var(--eq);color:#fff;font-weight:700}
+
+
+  @media (max-width:420px){
+    .wrap{width:92%}
+    #display{font-size:28px}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <div id="display">0</div>
+
+      <div class="pad" id="pad">
+        <button class="b-plus" data-type="operator" data-value="+">+</button>
+        <button class="b-minus" data-type="operator" data-value="-">−</button>
+        <button class="b-times" data-type="operator" data-value="*">×</button>
+        <button class="b-div" data-type="operator" data-value="/">÷</button>
+
+        <button class="b-7" data-type="digit" data-value="7">7</button>
+        <button class="b-8" data-type="digit" data-value="8">8</button>
+        <button class="b-9" data-type="digit" data-value="9">9</button>
+        <button class="b-eq" data-type="equal" id="equals">=</button>
+
+        <button class="b-4" data-type="digit" data-value="4">4</button>
+        <button class="b-5" data-type="digit" data-value="5">5</button>
+        <button class="b-6" data-type="digit" data-value="6">6</button>
+
+        <button class="b-1" data-type="digit" data-value="1">1</button>
+        <button class="b-2" data-type="digit" data-value="2">2</button>
+        <button class="b-3" data-type="digit" data-value="3">3</button>
+
+        <button class="b-0" data-type="digit" data-value="0">0</button>
+        <button class="b-dot" data-type="digit" data-value=".">.</button>
+        <button class="b-ac" data-type="clear" id="ac">AC</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+
+  let atual = "";     
+  let anterior = "";  
+  let oper = null;    
+
+  const display = document.getElementById('display');
+
+  function atualizar(v){
+    if (v === "" || v === null) { display.innerText = "0"; return; }
+    display.innerText = String(v);
+  }
+
+
+  document.getElementById('pad').addEventListener('click', (e)=>{
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const type = btn.dataset.type;
+    const val = btn.dataset.value;
+
+    if (type === 'digit') {
+
+      if (val === '.' && atual.includes('.')) return;
+      if (atual === "0" && val !== ".") atual = val; else atual += val;
+      atualizar(atual);
+      return;
+    }
+
+    if (type === 'operator') {
+
+      if (atual === "" && anterior !== "") { oper = val; return; }
+      if (atual === "") return;
+
+      if (anterior !== "" && oper !== null) {
+        const r = executar();
+        anterior = String(r);
+        atual = "";
+        oper = val;
+        atualizar(anterior);
+        return;
+      }
+      oper = val;
+      anterior = atual;
+      atual = "";
+      return;
+    }
+
+    if (type === 'equal') {
+      if (anterior === "" || atual === "" || oper === null) return;
+      const r = executar();
+      atualizar(r);
+      atual = String(r);
+      anterior = "";
+      oper = null;
+      return;
+    }
+
+    if (type === 'clear') {
+      atual = "";
+      anterior = "";
+      oper = null;
+      atualizar(0);
+      return;
+    }
+  });
+
+  function executar(){
+    const a = parseFloat(anterior);
+    const b = parseFloat(atual);
+    if (isNaN(a) || isNaN(b)) return 0;
+    let res = 0;
+    switch (oper){
+      case '+': res = a + b; break;
+      case '-': res = a - b; break;
+      case '*': res = a * b; break;
+      case '/':
+        if (b === 0) { alert('Erro: divisão por zero'); return 0; }
+        res = a / b; break;
+    }
+    if (!Number.isInteger(res)) res = parseFloat(res.toPrecision(12));
+    return res;
+  }
+
+
+  window.addEventListener('keydown', e=>{
+    if (e.key >= '0' && e.key <= '9') {
+      document.querySelector(`button[data-type="digit"][data-value="${e.key}"]`)?.click();
+      e.preventDefault();
+      return;
+    }
+    if (e.key === '.' || e.key === ',') {
+      document.querySelector(`button[data-type="digit"][data-value="."]`)?.click();
+      e.preventDefault();
+      return;
+    }
+    if (['+','-','*','/'].includes(e.key)) {
+      document.querySelector(`button[data-type="operator"][data-value="${e.key}"]`)?.click();
+      e.preventDefault();
+      return;
+    }
+    if (e.key === 'Enter' || e.key === '=') {
+      document.getElementById('equals').click();
+      e.preventDefault();
+      return;
+    }
+    if (e.key === 'Escape') {
+      document.getElementById('ac').click();
+      e.preventDefault();
+      return;
+    }
+  });
+</script>
+</body>
+</html>
